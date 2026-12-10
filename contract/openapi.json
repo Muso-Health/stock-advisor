@@ -1,0 +1,993 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "stock-advisor",
+    "description": "Deterministic stock tools: reallocation decision and consumption predictors.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/v1/reallocation": {
+      "post": {
+        "tags": [
+          "reallocation"
+        ],
+        "summary": "Plan a stock reallocation between CHWs",
+        "operationId": "reallocate_v1_reallocation_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReallocationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReallocationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong trial credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "TrialApiKey": []
+          }
+        ]
+      }
+    },
+    "/v1/predict/supervisor-resupply": {
+      "post": {
+        "tags": [
+          "predictors"
+        ],
+        "summary": "Predict a supervisor's resupply need per product",
+        "operationId": "supervisor_resupply_v1_predict_supervisor_resupply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupervisorResupplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupervisorResupplyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong trial credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "TrialApiKey": []
+          }
+        ]
+      }
+    },
+    "/v1/predict/chw-consumption": {
+      "post": {
+        "tags": [
+          "predictors"
+        ],
+        "summary": "Predict CHW consumption per product over a scope of CHWs",
+        "operationId": "chw_consumption_v1_predict_chw_consumption_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChwConsumptionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChwConsumptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong trial credential",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "TrialApiKey": []
+          }
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Liveness",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Readiness",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/ai-system-manifest.json": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Tool manifests",
+        "operationId": "manifest_index__well_known_ai_system_manifest_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManifestIndex"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/ai-system-manifest/{tool_id}.json": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "One tool's AI-system manifest",
+        "operationId": "tool_manifest__well_known_ai_system_manifest__tool_id__json_get",
+        "parameters": [
+          {
+            "name": "tool_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Tool Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolManifest"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown tool"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdaptersOut": {
+        "properties": {
+          "supervisor_resupply_predictor": {
+            "type": "string",
+            "title": "Supervisor Resupply Predictor"
+          },
+          "chw_consumption_predictor": {
+            "type": "string",
+            "title": "Chw Consumption Predictor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supervisor_resupply_predictor",
+          "chw_consumption_predictor"
+        ],
+        "title": "AdaptersOut"
+      },
+      "CandidateIn": {
+        "properties": {
+          "chw_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Chw Id"
+          },
+          "on_hand": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "On Hand"
+          },
+          "need": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Need"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin",
+            "description": "Safety margin above need; defaults to the service setting"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "chw_id",
+          "on_hand",
+          "need"
+        ],
+        "title": "CandidateIn"
+      },
+      "CandidateOut": {
+        "properties": {
+          "chw_id": {
+            "type": "string",
+            "title": "Chw Id"
+          },
+          "on_hand": {
+            "type": "integer",
+            "title": "On Hand"
+          },
+          "floor": {
+            "type": "integer",
+            "title": "Floor"
+          },
+          "removable": {
+            "type": "integer",
+            "title": "Removable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chw_id",
+          "on_hand",
+          "floor",
+          "removable"
+        ],
+        "title": "CandidateOut"
+      },
+      "Capabilities": {
+        "properties": {
+          "trial": {
+            "$ref": "#/components/schemas/TrialCapability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trial"
+        ],
+        "title": "Capabilities"
+      },
+      "ChwConsumptionRequest": {
+        "properties": {
+          "window": {
+            "$ref": "#/components/schemas/WindowModel"
+          },
+          "products": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Products"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ScopeIn"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "window",
+          "products",
+          "scope"
+        ],
+        "title": "ChwConsumptionRequest"
+      },
+      "ChwConsumptionResponse": {
+        "properties": {
+          "window": {
+            "$ref": "#/components/schemas/WindowModel"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ScopeOut"
+          },
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionOut"
+            },
+            "type": "array",
+            "title": "Predictions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window",
+          "scope",
+          "predictions"
+        ],
+        "title": "ChwConsumptionResponse"
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "NOT_AUTHENTICATED"
+        ],
+        "title": "ErrorCode"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "HealthResponse"
+      },
+      "ManifestIndex": {
+        "properties": {
+          "manifest_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Manifest Version",
+            "default": 1
+          },
+          "tools": {
+            "items": {
+              "$ref": "#/components/schemas/ManifestIndexEntry"
+            },
+            "type": "array",
+            "title": "Tools"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tools"
+        ],
+        "title": "ManifestIndex"
+      },
+      "ManifestIndexEntry": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "manifest_url": {
+            "type": "string",
+            "title": "Manifest Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "manifest_url"
+        ],
+        "title": "ManifestIndexEntry"
+      },
+      "NoPredictionOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "no_prediction",
+            "title": "Status",
+            "default": "no_prediction"
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_id",
+          "reason"
+        ],
+        "title": "NoPredictionOut"
+      },
+      "PredictedOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "predicted",
+            "title": "Status",
+            "default": "predicted"
+          },
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "quantity": {
+            "type": "number",
+            "title": "Quantity"
+          },
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_id",
+          "quantity",
+          "lower",
+          "upper"
+        ],
+        "title": "PredictedOut"
+      },
+      "PredictionOut": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PredictedOut"
+          },
+          {
+            "$ref": "#/components/schemas/NoPredictionOut"
+          }
+        ],
+        "title": "PredictionOut",
+        "discriminator": {
+          "propertyName": "status",
+          "mapping": {
+            "no_prediction": "#/components/schemas/NoPredictionOut",
+            "predicted": "#/components/schemas/PredictedOut"
+          }
+        }
+      },
+      "ReadyResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ready",
+            "title": "Status",
+            "default": "ready"
+          },
+          "adapters": {
+            "$ref": "#/components/schemas/AdaptersOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "adapters"
+        ],
+        "title": "ReadyResponse"
+      },
+      "ReallocationRequest": {
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Product Id"
+          },
+          "required_quantity": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Required Quantity"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateIn"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Candidates"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "product_id",
+          "required_quantity",
+          "candidates"
+        ],
+        "title": "ReallocationRequest"
+      },
+      "ReallocationResponse": {
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "required_quantity": {
+            "type": "integer",
+            "title": "Required Quantity"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "transfers": {
+            "items": {
+              "$ref": "#/components/schemas/TransferOut"
+            },
+            "type": "array",
+            "title": "Transfers"
+          },
+          "covered": {
+            "type": "boolean",
+            "title": "Covered"
+          },
+          "shortfall": {
+            "type": "integer",
+            "title": "Shortfall"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product_id",
+          "required_quantity",
+          "candidates",
+          "transfers",
+          "covered",
+          "shortfall",
+          "rationale"
+        ],
+        "title": "ReallocationResponse"
+      },
+      "ScopeIn": {
+        "properties": {
+          "chw_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Chw Ids"
+          },
+          "all": {
+            "type": "boolean",
+            "title": "All",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ScopeIn"
+      },
+      "ScopeOut": {
+        "properties": {
+          "all": {
+            "type": "boolean",
+            "title": "All"
+          },
+          "chw_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Chw Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "all",
+          "chw_ids"
+        ],
+        "title": "ScopeOut"
+      },
+      "SupervisorResupplyRequest": {
+        "properties": {
+          "window": {
+            "$ref": "#/components/schemas/WindowModel"
+          },
+          "products": {
+            "items": {
+              "type": "string",
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Products"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "window",
+          "products"
+        ],
+        "title": "SupervisorResupplyRequest"
+      },
+      "SupervisorResupplyResponse": {
+        "properties": {
+          "window": {
+            "$ref": "#/components/schemas/WindowModel"
+          },
+          "predictions": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionOut"
+            },
+            "type": "array",
+            "title": "Predictions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window",
+          "predictions"
+        ],
+        "title": "SupervisorResupplyResponse"
+      },
+      "ToolManifest": {
+        "properties": {
+          "manifest_version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Manifest Version",
+            "default": 1
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "system_type": {
+            "type": "string",
+            "enum": [
+              "deterministic",
+              "predictive"
+            ],
+            "title": "System Type"
+          },
+          "adapter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "mock",
+                  "real"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adapter"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "capabilities": {
+            "$ref": "#/components/schemas/Capabilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "version",
+          "system_type",
+          "adapter",
+          "description",
+          "capabilities"
+        ],
+        "title": "ToolManifest"
+      },
+      "TransferOut": {
+        "properties": {
+          "from_chw_id": {
+            "type": "string",
+            "title": "From Chw Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from_chw_id",
+          "quantity"
+        ],
+        "title": "TransferOut"
+      },
+      "TrialCapability": {
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "title": "Endpoint"
+          },
+          "method": {
+            "type": "string",
+            "const": "POST",
+            "title": "Method",
+            "default": "POST"
+          },
+          "input": {
+            "type": "string",
+            "const": "json",
+            "title": "Input",
+            "default": "json"
+          },
+          "output": {
+            "type": "string",
+            "const": "json",
+            "title": "Output",
+            "default": "json"
+          },
+          "credential_header": {
+            "type": "string",
+            "title": "Credential Header"
+          }
+        },
+        "type": "object",
+        "required": [
+          "endpoint",
+          "credential_header"
+        ],
+        "title": "TrialCapability"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WindowModel": {
+        "properties": {
+          "unit": {
+            "$ref": "#/components/schemas/WindowUnit"
+          },
+          "count": {
+            "type": "integer",
+            "maximum": 366.0,
+            "minimum": 1.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "unit",
+          "count"
+        ],
+        "title": "WindowModel"
+      },
+      "WindowUnit": {
+        "type": "string",
+        "enum": [
+          "day",
+          "week",
+          "month"
+        ],
+        "title": "WindowUnit"
+      }
+    },
+    "securitySchemes": {
+      "TrialApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    }
+  }
+}
