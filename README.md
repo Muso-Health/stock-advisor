@@ -49,3 +49,8 @@ python scripts/dump_openapi.py    # refresh contract/openapi.json after API chan
 uvicorn stock_advisor.main:app --reload
 docker build -t stock-advisor .   # --build-arg *_PREDICTOR_ADAPTER=mock|real
 ```
+
+## Deploy
+Cloud Run via `scripts/deploy/promote.sh test|prod` (`DRY_RUN=1` to preview,
+`CONFIRM_PROD=yes` for prod). See [docs/deploy.md](docs/deploy.md) for the config and what must be
+provisioned by hand.

@@ -11,7 +11,9 @@ decision (pure domain logic) and two consumption predictors (ports, mocked for n
   commit; the full gate must be green before work is reported done. CI runs the same gate.
 - Commit to the currently checked-out branch only. Never create a branch, never push.
 - No commit attribution: no Co-Authored-By, no Claude-Session trailer; Claude is not the author.
-- No gcloud, no deploys.
+- No gcloud, no deploys: agents write `scripts/deploy/*` but never run them for real; tests run
+  them only as dry runs with gcloud/curl stubbed. Secret versions are pinned, never `latest`.
+  See `docs/deploy.md`.
 - Identifiers and filenames fully in English. Say CHW, never ASC.
 - Minimal comments; names and tests carry the meaning.
 - Tests never touch the network.
